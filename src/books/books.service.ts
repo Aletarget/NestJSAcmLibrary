@@ -1,0 +1,76 @@
+import { HttpCode, Injectable } from '@nestjs/common';
+import { BookInterface } from './interfaces/books.Interface';
+import { BooksDto } from './dtos/books.dto';
+import { v4 as uuidv4 } from 'uuid';
+
+@Injectable()
+export class BooksService {
+
+    private books: BookInterface[] = [{
+        id: "3f9c2c8e-6a4e-4c3f-9d9e-3b7c1a6e8c01",
+        titulo: "Cien años de soledad",
+        autor: "Gabriel García Márquez",
+        anio: 1967,
+        disponible: true
+    },
+    {
+        id: "9c1f4e2a-1b5c-4a7a-bf2b-2a7f9c6d3e11",
+        titulo: "1984",
+        autor: "George Orwell",
+        anio: 1949,
+        disponible: false
+    },
+    {
+        id: "7d8a2c5f-3e11-4a5d-9a61-6c3d8f9b5a22",
+        titulo: "Don Quijote de la Mancha",
+        autor: "Miguel de Cervantes",
+        anio: 1605,
+        disponible: true
+    },
+    {
+        id: "2b6f0d9e-8c44-4e8b-9f7d-1c9e6b4a7f33",
+        titulo: "El principito",
+        autor: "Antoine de Saint-Exupéry",
+        anio: 1943,
+        disponible: true
+    },
+    {
+        id: "a5d3c7f1-0f9b-4e33-8d55-5e8c2b7a9d44",
+        titulo: "Crimen y castigo",
+        autor: "Fiódor Dostoyevski",
+        anio: 1866,
+        disponible: false
+    }]
+
+
+    getAllBooks(){
+        return this.books
+    }
+
+    getBookById(id: string){
+
+        const find = this.books.find((book)=>{
+            if(book.id === id) return book
+        })
+
+        if(!find){
+            return {status: 404, message: `El libro con id:${id} no fue encontrado`}
+        }
+        return find;
+    }
+
+    createBook(bookDto: BooksDto){
+        const id = uuidv4()
+        this.books.push({
+            id,
+            anio: bookDto.anio,
+            autor: bookDto.autor,
+            disponible: bookDto.disponible,
+            titulo: bookDto.titulo
+        })
+        return this.books[this.books.length-1];
+    }
+
+
+
+}
