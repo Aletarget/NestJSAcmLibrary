@@ -1,11 +1,19 @@
-import { HttpCode, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { BookInterface } from './interfaces/books.Interface';
 import { CreateBooksDto } from './dtos/books.dto';
 import { v4 as uuidv4 } from 'uuid';
 import { UpdateBookDto } from './dtos/updateBooks.dto';
+import { BooksEntity } from './entities/Books.entities';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm'
 
 @Injectable()
 export class BooksService {
+
+    constructor(
+        @InjectRepository(BooksEntity)
+        private readonly booksRepository: Repository<BooksEntity>
+    ){}
 
     private books: BookInterface[] = [{
         id: "3f9c2c8e-6a4e-4c3f-9d9e-3b7c1a6e8c01",
@@ -60,16 +68,20 @@ export class BooksService {
         return find;
     }
 
-    createBook(bookDto: CreateBooksDto){
-        const id = uuidv4()
-        this.books.push({
-            id,
-            anio: bookDto.anio,
-            autor: bookDto.autor,
-            disponible: bookDto.disponible,
-            titulo: bookDto.titulo
-        })
-        return this.books[this.books.length-1];
+    async createBook(bookDto: CreateBooksDto){
+        // const id = uuidv4()
+        // this.books.push({
+        //     id,
+        //     anio: bookDto.anio,
+        //     autor: bookDto.autor,
+        //     disponible: bookDto.disponible,
+        //     titulo: bookDto.titulo
+        // })
+        // return this.books[this.books.length-1];
+        const book = await this.booksRepository.create({...bookDto})
+
+        const bookSaved = await this.booksRepository.save(book);
+        console.log(bookSaved);
     }
 
     updateBook(id: string,updateBookDto: UpdateBookDto){

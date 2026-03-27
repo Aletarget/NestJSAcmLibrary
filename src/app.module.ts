@@ -1,17 +1,19 @@
 import { Module } from '@nestjs/common';
 import { BooksModule } from './books/books.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { ConfigModule } from '@nestjs/config';
 
 
 @Module({
   imports: [
+    ConfigModule.forRoot(),
     TypeOrmModule.forRoot({
           type: 'postgres',
-          host: 'localhost',
-          port: 5432,
-          database: 'LibraryNestJs',
+          host: process.env.HOST,
+          port: +process.env.PORTDB!,
+          database: process.env.DATABASE_NAME,
           username: 'postgres',
-          password: 'postgres',
+          password: process.env.PASSWORD,
           autoLoadEntities: true,
           synchronize: true
     }),
