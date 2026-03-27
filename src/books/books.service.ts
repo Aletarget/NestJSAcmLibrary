@@ -1,7 +1,8 @@
 import { HttpCode, Injectable } from '@nestjs/common';
 import { BookInterface } from './interfaces/books.Interface';
-import { BooksDto } from './dtos/books.dto';
+import { CreateBooksDto } from './dtos/books.dto';
 import { v4 as uuidv4 } from 'uuid';
+import { UpdateBookDto } from './dtos/updateBooks.dto';
 
 @Injectable()
 export class BooksService {
@@ -54,12 +55,12 @@ export class BooksService {
         })
 
         if(!find){
-            return {status: 404, message: `El libro con id:${id} no fue encontrado`}
+            return null;
         }
         return find;
     }
 
-    createBook(bookDto: BooksDto){
+    createBook(bookDto: CreateBooksDto){
         const id = uuidv4()
         this.books.push({
             id,
@@ -71,6 +72,44 @@ export class BooksService {
         return this.books[this.books.length-1];
     }
 
+    updateBook(id: string,updateBookDto: UpdateBookDto){
+        let foundBook: BookInterface | null = this.getBookById(id);
 
+        if(!foundBook){
+            return {message: `El libro con el id ${id} no fue encontrado`}
+        }
+        let indexToChange = 0
+        this.books.find((book,index)=> {
+            if(book.id===id){
+                indexToChange = index
+            }
+        })
+        console.log(updateBookDto)
+        this.books[indexToChange] = {
+            ...foundBook,
+            ...updateBookDto
+        }
+        return this.books[indexToChange]
+    }
+
+    deleteBook(id: string){
+        let foundBook: BookInterface | null = this.getBookById(id);
+        if(!foundBook){
+            return {message: `El libro con el id ${id} no fue encontrado`}
+        }
+
+        let indexToDelete = 0
+        this.books.find((book,index)=> {
+            if(book.id===id){
+                indexToDelete = index
+            }
+        })
+
+        this.books.forEach((book, index)=>{
+            if(index>indexToDelete){
+                this.books[index-1] = book;
+            }
+        })
+    }
 
 }

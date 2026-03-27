@@ -1,7 +1,7 @@
 import { Type } from "class-transformer";
 import { IsBoolean, IsNumber, IsPositive, IsString, IsUUID } from "class-validator";
 
-export class BooksDto{
+export class CreateBooksDto{
 
     @IsString()
     titulo: string;
@@ -14,7 +14,7 @@ export class BooksDto{
     @IsPositive()
     anio: number;
 
-    // @Type(()=> Boolean)
+    @Type(()=> Boolean)
     @IsBoolean()
     disponible: boolean;
 

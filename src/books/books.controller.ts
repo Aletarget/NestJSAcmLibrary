@@ -1,6 +1,7 @@
 import { Body, Controller, Delete, Get, Param, ParseIntPipe, ParseUUIDPipe, Patch, Post, Put, ValidationPipe } from '@nestjs/common';
 import { BooksService } from './books.service';
-import { BooksDto } from './dtos/books.dto';
+import { CreateBooksDto } from './dtos/books.dto';
+import { UpdateBookDto } from './dtos/updateBooks.dto';
 
 @Controller('books')
 export class BooksController {
@@ -20,9 +21,25 @@ export class BooksController {
 
   @Post()
   createBook(
-    @Body() bookDto: BooksDto
+    @Body() bookDto: CreateBooksDto
   ){
     return this.booksService.createBook(bookDto)
+  }
+
+  @Patch(':id')
+  updateBook(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() updateBookDto: UpdateBookDto
+  ){
+   
+    return this.booksService.updateBook(id, updateBookDto);
+  }
+
+  @Delete(':id')
+  deleteBook(
+    @Param('id', ParseUUIDPipe) id: string
+  ){
+    return this.booksService.deleteBook(id)
   }
 
 
