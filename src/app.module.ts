@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { BooksModule } from './books/books.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule } from '@nestjs/config';
+import { PurchasesModule } from './purchases/purchases.module';
 
 
 @Module({
@@ -9,17 +10,16 @@ import { ConfigModule } from '@nestjs/config';
     ConfigModule.forRoot(),
     TypeOrmModule.forRoot({
           type: 'postgres',
-          host: process.env.HOST,
-          port: +process.env.PORTDB!,
-          database: process.env.DATABASE_NAME,
-          username: 'postgres',
-          password: process.env.PASSWORD,
+          host: process.env.DB_HOST,
+          port: +process.env.DB_PORT!,
+          database: process.env.DB_NAME,
+          username: process.env.DB_USER,
+          password: process.env.DB_PASSWORD,
           autoLoadEntities: true,
           synchronize: true
     }),
-    
-    
-    BooksModule],
+    BooksModule,
+    PurchasesModule],
   controllers: [],
   providers: [],
 })

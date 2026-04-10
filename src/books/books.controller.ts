@@ -1,15 +1,18 @@
-import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Put, ValidationPipe } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Put, Query, ValidationPipe } from '@nestjs/common';
 import { BooksService } from './books.service';
 import { CreateBooksDto } from './dtos/books.dto';
 import { UpdateBookDto } from './dtos/updateBooks.dto';
+import { PaginationDTO } from 'src/common/dtos/pagination.dto';
 
 @Controller('books')
 export class BooksController {
   constructor(private readonly booksService: BooksService) {}
 
   @Get()
-  getAllBooks(){
-    return this.booksService.getAllBooks()
+  getAllBooks(
+    @Query() paginationDto: PaginationDTO
+  ){
+    return this.booksService.getAllBooks(paginationDto)
   }
 
   @Get(':id')
