@@ -13,7 +13,7 @@ async function bootstrap() {
       enableImplicitConversion: true
     }
   }))
-
+  app.setGlobalPrefix('api/library')
 
 
   await app.listen(process.env.PORT ?? 3000);

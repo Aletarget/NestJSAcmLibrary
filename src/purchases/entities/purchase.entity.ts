@@ -1,5 +1,6 @@
+import { UsersEntity } from "src/auth/entities/Users.entities";
 import { BooksEntity } from "src/books/entities/Books.entities";
-import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
+import { BeforeInsert, Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
 
 
 @Entity({name: 'purchases'})
@@ -22,9 +23,25 @@ export class PurchaseEntity {
         () => BooksEntity,
         (books) => books.id,
         {
-            onDelete: 'CASCADE'
+            onDelete: 'CASCADE',
+            // eager: true
         }
     )
     @JoinColumn({name: 'book_fk'})
-    book_fk: string;
+    book_fk: BooksEntity;
+
+    @ManyToOne(
+        () => UsersEntity,
+        (user) => user.user_id,{
+            onDelete: 'CASCADE',
+        }
+    )
+    @JoinColumn({name: 'user_fk'})
+    user_fk: UsersEntity;
+
+
+    @BeforeInsert()
+    createDateBeforeCreate(){
+        this.fecha_compra = new Date(Date.now());
+    }
 }

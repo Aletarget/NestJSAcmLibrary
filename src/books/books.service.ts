@@ -15,7 +15,7 @@ export class BooksService {
     constructor(
         @InjectRepository(BooksEntity)
         private readonly booksRepository: Repository<BooksEntity>
-    ) { }
+    ) {}
 
     private books: BookInterface[] = [{
         id: "3f9c2c8e-6a4e-4c3f-9d9e-3b7c1a6e8c01",
@@ -101,7 +101,7 @@ export class BooksService {
         //     titulo: bookDto.titulo
         // })
         // return this.books[this.books.length-1];
-        const book = await this.booksRepository.create({ ...bookDto })
+        const book = this.booksRepository.create({ ...bookDto })
         const bookSaved = await this.booksRepository.save(book);
         console.log(bookSaved);
     }
