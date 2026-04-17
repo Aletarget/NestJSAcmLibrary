@@ -3,6 +3,7 @@ import { BooksModule } from './books/books.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule } from '@nestjs/config';
 import { PurchasesModule } from './purchases/purchases.module';
+import { AuthModule } from './auth/auth.module';
 
 
 @Module({
@@ -19,7 +20,8 @@ import { PurchasesModule } from './purchases/purchases.module';
           synchronize: true
     }),
     BooksModule,
-    PurchasesModule],
+    PurchasesModule,
+    AuthModule],
   controllers: [],
   providers: [],
 })
