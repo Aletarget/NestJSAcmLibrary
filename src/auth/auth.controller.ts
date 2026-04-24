@@ -5,7 +5,7 @@ import { LoginUserDto } from './dtos/loginUser.dto';
 import { Auth } from './decorators/Auth.decorator';
 import { Roles } from './enums/roles.enum';
 import { AuthGuard } from '@nestjs/passport';
-import { UserRoleGuard } from './guards/user-role.guard.ts.guard';
+import { UserRoleGuard } from './guards/user-role.guard';
 import { RoleProtected } from './decorators/role-protected.decorator';
 import { GetUser } from './decorators/get-user.decorator';
 
