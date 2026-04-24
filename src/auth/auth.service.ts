@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, InternalServerErrorException, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { RegisterUserDto } from './dtos/registerUser.dto';
 import { LoginUserDto } from './dtos/loginUser.dto';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -8,6 +8,8 @@ import * as bcrypt from 'bcrypt';
 import { RoundsSalt } from './enums/rounds.enum';
 import { Roles } from './enums/roles.enum';
 import { isUUID } from 'class-validator';
+import { JwtService } from '@nestjs/jwt';
+import { JwtPayload } from './interfaces/jwtPayload.interface';
 
 
 @Injectable()
@@ -15,7 +17,9 @@ export class AuthService {
 
     constructor(
         @InjectRepository(UserEntity)
-        private readonly userRepository: Repository<UserEntity>
+        private readonly userRepository: Repository<UserEntity>,
+
+        private readonly jwtService: JwtService,
     ) { }
 
 
@@ -27,7 +31,6 @@ export class AuthService {
         const user = this.userRepository.create({
             email,
             password: bcrypt.hashSync(password, salt),
-            // role: Roles.USER
         })
         try {
             await this.userRepository.save(user);
@@ -40,16 +43,41 @@ export class AuthService {
 
     async loginUser(loginUserDto: LoginUserDto) {
 
-        const {email,password} = loginUserDto;
+        const { email, password } = loginUserDto;
 
-        const userFind = await this.findUser(email);
-    
-        if(bcrypt.compareSync(password, userFind.password)){
-            return `Access granted`;
+        const userFind = await this.userRepository.findOne({
+            where: { email },
+            select: {
+                email: true,
+                password: true,
+                user_id: true
+            }
+        })
+        if (!userFind) {
+            throw new UnauthorizedException(`Credential are not valid`)
         }
-        return `Access denied`;
+        if (!bcrypt.compareSync(password, userFind.password)) {
+            throw new UnauthorizedException(`Email or password are wrong`)
+        }
 
+        return {
+            user: {
+                email: userFind.email,
+                id: userFind.user_id
+            },
+            token: this.getJwtToken({
+                email: userFind.email,
+                id: userFind.user_id
+            })
+        };
+    }
 
+    private getJwtToken(payload: JwtPayload) {
+        return this.jwtService.sign(payload)
+    }
+
+    verifyToken(jwt: string) {
+        return this.jwtService.verify(jwt)
     }
 
     async findUser(term: string) {
