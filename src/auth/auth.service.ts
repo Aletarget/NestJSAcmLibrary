@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, InternalServerErrorException, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { RegisterUserDto } from './dtos/registerUser.dto';
 import { LoginUserDto } from './dtos/loginUser.dto';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -8,6 +8,8 @@ import * as bcrypt from 'bcrypt';
 import { RoundsSalt } from './enums/rounds.enum';
 import { Roles } from './enums/roles.enum';
 import { isUUID } from 'class-validator';
+import { JwtPayload } from './interfaces/jwtPayload.interface';
+import { JwtService } from '@nestjs/jwt';
 
 
 @Injectable()
@@ -15,7 +17,8 @@ export class AuthService {
 
     constructor(
         @InjectRepository(UserEntity)
-        private readonly userRepository: Repository<UserEntity>
+        private readonly userRepository: Repository<UserEntity>,
+        private readonly jwtService: JwtService
     ) { }
 
 
@@ -42,14 +45,32 @@ export class AuthService {
 
         const {email,password} = loginUserDto;
 
-        const userFind = await this.findUser(email);
-    
-        if(bcrypt.compareSync(password, userFind.password)){
-            return `Access granted`;
+        const userFind = await this.userRepository.findOne({
+            where: {email},
+            select: {email: true, password:true, user_id: true}
+        });
+
+        if(!userFind){
+            throw new NotFoundException(`User was not found`)
         }
-        return `Access denied`;
 
+        if(!bcrypt.compareSync(password, userFind.password)){
+            throw new UnauthorizedException(`Email or password are wrong`);
+        }
+        return {
+            user: {
+                email: userFind.email,
+                id: userFind.user_id
+            },
+            token: this.getJwtToken({
+                email: userFind.email,
+                id: userFind.user_id
+            })
+        }
+    }
 
+    private getJwtToken(payload: JwtPayload){
+        return this.jwtService.sign(payload);
     }
 
     async findUser(term: string) {
