@@ -1,10 +1,21 @@
-import { HttpCode, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { BookInterface } from './interfaces/books.Interface';
-import { BooksDto } from './dtos/books.dto';
+import { CreateBooksDto } from './dtos/books.dto';
 import { v4 as uuidv4 } from 'uuid';
+import { UpdateBookDto } from './dtos/updateBooks.dto';
+import { BooksEntity } from './entities/Books.entities';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm'
+import { PaginationDTO } from 'src/common/dtos/pagination.dto';
+import { isUUID } from 'class-validator';
 
 @Injectable()
 export class BooksService {
+
+    constructor(
+        @InjectRepository(BooksEntity)
+        private readonly booksRepository: Repository<BooksEntity>
+    ) {}
 
     private books: BookInterface[] = [{
         id: "3f9c2c8e-6a4e-4c3f-9d9e-3b7c1a6e8c01",
@@ -43,34 +54,118 @@ export class BooksService {
     }]
 
 
-    getAllBooks(){
-        return this.books
+    async getAllBooks(paginationDto: PaginationDTO) {
+        const { limit, offset } = paginationDto
+        const books = await this.booksRepository.find({
+            skip: offset,
+            take: limit
+        })
+        return books;
     }
 
-    getBookById(id: string){
+    async getBookById(id: string) {
 
-        const find = this.books.find((book)=>{
-            if(book.id === id) return book
-        })
+        // const find = this.books.find((book)=>{
+        //     if(book.id === id) return book
+        // })
 
-        if(!find){
-            return {status: 404, message: `El libro con id:${id} no fue encontrado`}
+        // if(!find){
+        //     return null;
+        // }
+        // return find;
+
+        if (!isUUID(id)) {
+            throw new BadRequestException(`This id is not a valid UUID`);
         }
-        return find;
+        try {
+            const findBook = await this.booksRepository.findOneBy({
+                id
+            })
+
+            if(!findBook){
+                throw new NotFoundException(`The book with id: ${id} was not found`)
+            }
+            return findBook;
+        } catch (error) {
+            throw new Error(error)
+        }
+    }
+    
+    async createBook(bookDto: CreateBooksDto) {
+        // const id = uuidv4()
+        // this.books.push({
+        //     id,
+        //     anio: bookDto.anio,
+        //     autor: bookDto.autor,
+        //     disponible: bookDto.disponible,
+        //     titulo: bookDto.titulo
+        // })
+        // return this.books[this.books.length-1];
+        const book = this.booksRepository.create({ ...bookDto })
+        const bookSaved = await this.booksRepository.save(book);
+        console.log(bookSaved);
     }
 
-    createBook(bookDto: BooksDto){
-        const id = uuidv4()
-        this.books.push({
-            id,
-            anio: bookDto.anio,
-            autor: bookDto.autor,
-            disponible: bookDto.disponible,
-            titulo: bookDto.titulo
-        })
-        return this.books[this.books.length-1];
+    async updateBook(id: string, updateBookDto: UpdateBookDto) {
+        // let foundBook: BookInterface | null = this.getBookById(id);
+
+        // if (!foundBook) {
+        //     return { message: `El libro con el id ${id} no fue encontrado` }
+        // }
+        // let indexToChange = 0
+        // this.books.find((book, index) => {
+        //     if (book.id === id) {
+        //         indexToChange = index
+        //     }
+        // })
+        // console.log(updateBookDto)
+        // this.books[indexToChange] = {
+        //     ...foundBook,
+        //     ...updateBookDto
+        // }
+        // return this.books[indexToChange]
+        try {
+            
+            const bookUpdated = await this.booksRepository.preload({
+                id,
+                ...updateBookDto
+            })
+            // await this.booksRepository.update({id}, {...updateBookDto})
+
+            if(!bookUpdated){
+                throw new BadRequestException(`The book with id: ${id} was not found`)
+            }
+            await this.booksRepository.save(bookUpdated);
+            return bookUpdated;
+        } catch (error) {
+            
+        }
+
+
     }
 
+    async deleteBook(id: string) {
+        // let foundBook: BookInterface | null = this.getBookById(id);
+        // if (!foundBook) {
+        //     return { message: `El libro con el id ${id} no fue encontrado` }
+        // }
 
+        // let indexToDelete = 0
+        // this.books.find((book, index) => {
+        //     if (book.id === id) {
+        //         indexToDelete = index
+        //     }
+        // })
+
+        // this.books.forEach((book, index) => {
+        //     if (index > indexToDelete) {
+        //         this.books[index - 1] = book;
+        //     }
+        // })
+
+        const book = await this.getBookById(id);
+        await this.booksRepository.remove(book);
+        return `Has been deleted the book with id ${id}`
+    }
 
 }
